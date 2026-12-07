@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie ben ik? Middelenspel</title>
+<meta name="description" content="Raadspel met homeopathische middelen als personages: quiz, online duel en meer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14110f);--ink:light-dark(#221a14,#f2ebe3);--soft:light-dark(#6b5d52,#b9aa9c);--line:light-dark(#e6ddd3,#3a302a);--card:light-dark(#ffffff,#1e1915);--glass:light-dark(#8a4b1c,#a65f2a);--cobalt:light-dark(#2346d1,#7f9bff);--plant:light-dark(#2f7a3d,#7fcf8c);--mineraal:light-dark(#2346d1,#8fa6ff);--dier:light-dark(#b2402a,#f08a72);--ok:light-dark(#2f7a3d,#3f9a52);--bad:light-dark(#b2402a,#d0573f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 16px;transition:transform .12s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.primary{background:var(--cobalt);color:#fff;border-color:var(--cobalt);font-weight:700}
+.muted{color:var(--soft)}
+.chip{display:inline-block;align-self:start;line-height:1.4;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff;justify-self:start}
+.howto{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 24px}
+.howto ol{margin:8px 0 0;padding-left:20px}
+.reveal{border-left:4px solid var(--cobalt);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin-top:14px}
+.reveal h3{font-size:24px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:6px 0 0;color:var(--soft);max-width:60ch}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.setsel{font-weight:600;display:flex;gap:8px;align-items:center}.setsel select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px}
+.view{display:none}.view.on{display:block}
+
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+.stage{background:radial-gradient(ellipse at 50% 30%,light-dark(#f3e6d6,#2c221b),transparent 70%),var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:grid;place-items:center;min-height:420px;position:relative}
+.stage>svg{width:min(240px,60%);height:auto;color:var(--glass);filter:drop-shadow(0 14px 20px rgba(60,30,10,.22))}
+#rFace{width:min(260px,70%)}#rFace svg{width:100%;height:auto;border-radius:20px;animation:flipin .6s both}
+.lbl{position:absolute;left:50%;top:58%;transform:translateX(-50%);text-align:center;font-family:"Young Serif",serif;color:#221a14;pointer-events:none;font-size:clamp(40px,6vw,60px)}
+.score{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-size:15px;margin-bottom:12px}
+.score b{color:var(--ink);font-size:20px}
+ol.hints{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+ol.hints li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 52px;position:relative;animation:pop .35s ease both}
+ol.hints li::before{content:attr(data-n);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--glass);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.guess{margin:18px 0 0}.guess input{flex:1 1 220px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px}
+#rMsg{min-height:28px;margin-top:8px;font-weight:600}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}.stage{min-height:300px}}
+
+.fh{display:grid;gap:18px;max-width:760px;margin:0 auto}
+.fcard{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,40px);text-align:center;min-height:360px;display:grid;align-content:center;gap:10px}
+.fcard .big{font-family:"Young Serif",serif;font-size:clamp(40px,9vw,76px);line-height:1}
+.fcard .per{font-size:22px;color:var(--cobalt);font-weight:700}
+.fcard ul{text-align:left;margin:8px auto 0;max-width:52ch;color:var(--soft)}
+.timer{font:700 clamp(36px,7vw,56px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bigbtns button{min-height:72px;font-size:22px;font-weight:700}
+
+.filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.filt input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;flex:1 1 220px}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;break-inside:avoid}
+.card>svg{grid-row:span 3;width:64px;height:auto;border-radius:10px}
+.card h3{font-size:22px}
+.card .nm{font-weight:700;color:var(--soft);font-size:14px}
+.card blockquote{grid-column:1/-1;margin:8px 0 2px;font-family:"Young Serif",serif;font-size:17px}
+.card ol{grid-column:1/-1;margin:4px 0 0;padding-left:20px;font-size:15px;color:var(--soft)}
+.ess{grid-column:1/-1;font-size:15px;display:grid;gap:8px;margin-top:8px}.ess b{display:block;font-size:13px;color:var(--cobalt)}.ess p{margin:0}.ess .g{font-family:"Young Serif",serif;font-size:17px}.kl{font-size:12px;color:var(--soft);font-style:italic}
+.card .del{grid-column:1/-1;justify-self:start;margin-top:8px;font-size:14px}
+.gs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.gs input{flex:1 1 140px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px}.gs .gm{flex-basis:100%;font-size:14px;font-weight:600}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+@media print{header,nav,.filt,.note,.gs,#v-raden,#v-voorhoofd,#v-eigen,#v-quiz,#v-duel,#v-themas{display:none!important}#v-kaarten{display:block!important}.grid{grid-template-columns:repeat(3,1fr)}.card{border:1.5px dashed #999}body{background:#fff;color:#000}}
+
+.tc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.tc button[aria-pressed=true],#tHide[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trow{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.trow p{margin:0;font-size:17px}.tn{display:grid;gap:2px}.tn b{font-family:"Young Serif",serif;font-weight:400;font-size:19px}.tn .muted{font-size:14px}
+@media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+form.mk{display:grid;gap:12px;max-width:640px}
+form.mk label,.qset label,.lobby label{font-weight:600;display:grid;gap:4px}
+form.mk input,form.mk select,form.mk textarea,.qset textarea,.qset select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px}
+
+.qtop{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px}
+.qtime{font:700 44px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.qbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 18px}.qbar i{display:block;height:100%;background:var(--cobalt);transition:width 1s linear}
+.qq{font-size:clamp(24px,3.4vw,40px);text-align:center;margin:10px auto 24px;max-width:32ch;animation:pop .4s both}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.qo{color:#fff;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:32px 76px minmax(0,1fr);align-items:center;gap:14px;font-size:clamp(18px,2.2vw,26px);transition:opacity .3s,transform .3s;animation:deal .45s cubic-bezier(.2,.8,.3,1.2) both}
+.qo:nth-child(2){animation-delay:.06s}.qo:nth-child(3){animation-delay:.12s}.qo:nth-child(4){animation-delay:.18s}
+.qo .face{width:76px;height:auto;border-radius:12px}.qo .qs{font-size:28px}
+.qo.off{opacity:.25;transform:scale(.97)}.qo.ok{outline:5px solid var(--ink);outline-offset:3px;transform:scale(1.03)}
+.qteams button{font-size:22px;min-height:60px;padding:8px 22px}.sb div{font-size:24px}.sb .plus{color:var(--ok);font-size:18px}.qo .qs{text-align:center}.qteams{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.qteams button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sb{display:grid;gap:10px;max-width:760px;margin:0 auto}.sb div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 140px;gap:12px;align-items:center;font-weight:700}.sb i{display:block;height:28px;border-radius:8px;background:var(--cobalt);animation:grow .8s ease both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.podium{display:flex;align-items:end;justify-content:center;gap:12px;margin:24px 0}.podium div{width:clamp(90px,20vw,170px);text-align:center;font-weight:700;display:grid;gap:4px}.podium span{display:grid;place-items:center;background:var(--glass);color:#fff;border-radius:12px 12px 0 0;font:700 34px Figtree,sans-serif;animation:grow-up .8s ease both;transform-origin:bottom}
+.podium div:nth-child(1) span{background:#9aa4b1}.podium div:nth-child(2) span{background:#e0a800}.podium div:nth-child(3) span{background:#b8733d}
+@keyframes grow-up{from{transform:scaleY(0)}}
+@media(max-width:600px){.qopts{grid-template-columns:minmax(0,1fr)}}
+
+.lobby{display:grid;gap:14px;max-width:520px;margin-top:16px}
+.lobby input{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-size:19px}
+#bC{text-transform:uppercase;letter-spacing:.25em}
+.big{min-height:58px;font-size:19px;padding:10px 28px}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:6px}.dot.on{background:var(--ok)}
+.code{letter-spacing:.15em}
+.wait{text-align:center;display:grid;gap:14px;justify-items:center;padding:24px 0}
+.bigcode{font:700 clamp(52px,13vw,104px)/1 Figtree,sans-serif;letter-spacing:.18em;color:var(--cobalt);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.vs{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700;font-size:17px;margin-bottom:14px;flex-wrap:wrap}.vs span{padding:6px 14px;border-radius:999px;border:2px solid var(--line);transition:background .3s,color .3s}.vs .score{font-size:22px;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}.vs span.act{border-color:var(--cobalt);background:var(--cobalt);color:#fff}
+.dmain{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.dmain{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:12px;position:sticky;top:10px}
+@media(max-width:860px){.side{position:static;display:contents}.dmain>.side>.panel{order:0}.dmain>div:not(.side){order:1}.extra{order:2}}
+.extra{display:grid;gap:12px}
+.ans.big{font-size:28px;padding:4px 18px}
+.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:9;max-width:640px;margin:0 auto;max-height:55vh;overflow:auto;box-shadow:0 10px 40px #0004;animation:deal .3s both}.sheet .x{float:right;min-height:36px;width:36px;padding:0;border-radius:50%}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:10px;animation:pop .35s ease both}
+.panel h2{font-size:24px}
+.panel.mine{border:2px solid var(--cobalt);box-shadow:0 0 0 4px light-dark(#2346d122,#7f9bff22)}
+.q{font-family:"Young Serif",serif;font-size:clamp(22px,3vw,28px);margin:0}
+.panel input{flex:1 1 160px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}.sugg button{font-size:14px;min-height:36px;padding:4px 12px;border-radius:999px}
+.yes{background:var(--ok)!important;color:#fff;border-color:var(--ok)!important}.no{background:var(--bad)!important;color:#fff;border-color:var(--bad)!important}
+.dlog{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-height:260px;overflow:auto}.dlog li{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:15px;animation:pop .35s both}
+.ans{font-weight:700;border-radius:999px;padding:1px 9px;color:#fff;margin-left:4px;white-space:nowrap}.ans.y{background:var(--ok)}.ans.n{background:var(--bad)}
+.sec{display:flex;gap:12px;align-items:center}.sec .face{width:64px;height:auto;border-radius:12px}.sec b{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:21px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.bt{position:relative}.bt .f{width:100%;padding:6px 6px 8px;display:grid;gap:4px;justify-items:center;border-radius:14px;font-size:13px;font-weight:600;line-height:1.2}
+.bt .face{width:100%;height:auto;border-radius:10px;transition:transform .45s cubic-bezier(.3,1.4,.5,1),filter .45s;transform-origin:bottom}
+.bt.down .face{filter:grayscale(1) brightness(.55);transform:perspective(260px) rotateX(62deg)}.bt.down span{color:var(--soft);text-decoration:line-through}
+.bt.mine .f{border:3px solid var(--cobalt)}
+.bt .i::after{content:"";position:absolute;inset:-7px}.bt .i{position:absolute;top:2px;left:2px;width:30px;min-height:30px;font-size:14px;opacity:.9;padding:0;border-radius:50%;font-weight:700;background:var(--card)}
+.deal .bt{animation:deal .5s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:calc(var(--i) * 25ms)}
+@keyframes deal{from{opacity:0;transform:translateY(-28px) rotate(-8deg) scale(.8)}}
+@keyframes flipin{from{transform:perspective(600px) rotateY(90deg)}}
+.win{position:relative;text-align:center;padding:30px 10px 40px;overflow:hidden;display:grid;gap:18px;justify-items:center}
+.win h2{font-size:clamp(44px,9vw,80px);animation:bounce .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bounce{from{transform:scale(.3);opacity:0}}
+.duo{display:flex;gap:16px;justify-content:center}.duo>div{display:grid;gap:6px;justify-items:center;width:min(170px,40vw)}.duo .face{width:100%;height:auto;border-radius:20px;animation:flipin .8s .3s both}
+.duo b{font-family:"Young Serif",serif;font-weight:400;font-size:22px}
+.ph{display:grid;place-items:center;width:170px;height:187px;background:var(--line);border-radius:20px;font:700 44px Figtree,sans-serif}
+.confetti{position:absolute;inset:0;pointer-events:none}.confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:fall 3s ease-in both}
+@keyframes fall{to{transform:translateY(900px) rotate(720deg);opacity:.3}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:700;z-index:9;animation:pop .3s both}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#5a2c0c"/><stop offset=".35" stop-color="#9b5622"/><stop offset=".55" stop-color="#b8692c"/><stop offset="1" stop-color="#4a2309"/></linearGradient>
+    <symbol id="vial" viewBox="0 0 120 200">
+      <ellipse cx="60" cy="194" rx="46" ry="5" fill="#000" opacity=".18"/>
+      <rect x="40" y="4" width="40" height="26" rx="5" fill="#c9a27a"/><rect x="40" y="4" width="40" height="7" rx="3" fill="#e0c3a3"/>
+      <path d="M44 30h32v14c0 6 30 12 30 34v100c0 9-7 14-16 14H30c-9 0-16-5-16-14V78c0-22 30-28 30-34z" fill="url(#gl)"/>
+      <path d="M22 82c2-12 12-18 20-22v120c-8 0-20-2-20-12z" fill="#fff" opacity=".13"/>
+      <rect x="22" y="96" width="76" height="70" rx="6" fill="#fffdf8" stroke="#d8c6b2"/>
+      <rect x="22" y="96" width="76" height="12" rx="6" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="band" style="padding-bottom:20px">
+  <div class="wrap top">
+    <div>
+      <h1>Wie ben ik?</h1>
+      <p>Het raadspel met homeopathische middelen als personages, met een aparte set hoestmiddelen. Speel met keynotes, of met de essentie: hoe voelt het middel zich vanbinnen en waarom gedraagt het zich zo?</p>
+    </div>
+    <div style="display:grid;gap:10px;justify-items:start">
+      <div class="row"><label class="setsel">Spelsoort <select id="mode"><option value="keynotes">Keynotes</option><option value="essentie">Essentie</option></select></label><label class="setsel">Kaartenset <select id="set"><option value="alle">Alle middelen</option><option value="algemeen">Personages</option><option value="hoest">Hoestmiddelen</option></select></label></div>
+      <nav class="tabs" aria-label="Spelvormen">
+        <a href="#duel">Online duel</a><a href="#quiz">Quiz</a><a href="#raden">Raden</a><a href="#voorhoofd">Op je voorhoofd</a><a href="#kaarten">Alle kaarten</a><a href="#themas">Thema's</a><a href="#eigen">Eigen persoon</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="view band" id="v-duel"><div class="wrap" id="bBox"></div></section>
+<section class="view band" id="v-quiz"><div class="wrap" id="qBox"></div></section>
+
+<section class="view band" id="v-raden">
+  <div class="wrap game">
+    <div class="stage" id="rStage">
+      <svg viewBox="0 0 120 200" aria-hidden="true"><use href="#vial"/></svg>
+      <div class="lbl" id="rLbl" aria-hidden="true">?</div>
+      <div id="rFace" hidden></div>
+    </div>
+    <div>
+      <div class="score"><span>Ronde <b id="rRound">1</b></span><span>Punten <b id="rScore">0</b></span></div>
+      <h2 id="rH" style="font-size:32px;margin-bottom:14px">Welk middel ben ik?</h2>
+      <ol class="hints" id="rHints"></ol>
+      <form id="rForm" class="guess" autocomplete="off">
+        <label for="rIn" style="font-weight:600">Wie ben ik? Typ de naam of afkorting (bijv. Nat-m of Rhus tox)</label>
+        <div class="row" style="margin-top:6px"><input id="rIn" spellcheck="false" placeholder="Jouw antwoord"><button class="primary" type="submit">Raden</button><button type="button" id="rGive">Ik geef het op</button></div>
+        <div id="rMsg" aria-live="polite"></div>
+      </form>
+      <div id="rRes"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view band" id="v-voorhoofd">
+  <div class="fh">
+    <div id="fSetup" class="howto">
+      <h2 style="font-size:32px">Op je voorhoofd</h2>
+      <ol>
+        <li>Eén speler is de voorlezer en houdt de telefoon of tablet; de anderen zien het scherm niet.</li>
+        <li>De voorlezer leest de hints één voor één voor, van boven naar beneden. De anderen roepen wie het is.</li>
+        <li>Goed geraden? Tik op <b>Onthul wie ik ben</b> om het te checken en dan op <b>Geraden</b>. Weet niemand het, tik op <b>Pas</b>. Hoeveel middelen raad je voor de tijd op is?</li>
+        <li>Alleen spelen? Typ je antwoord in de balk onder de hints.</li>
+      </ol>
+      <div class="row" style="margin-top:14px">
+        <label for="fDur">Tijd</label>
+        <select id="fDur" style="min-height:44px;border-radius:12px;padding:0 10px;border:1.5px solid var(--line);background:var(--card)"><option value="60">1 minuut</option><option value="90" selected>1,5 minuut</option><option value="120">2 minuten</option><option value="0">Geen tijdslimiet</option></select>
+        <button class="primary" id="fStart">Start</button>
+      </div>
+    </div>
+    <div id="fPlay" hidden>
+      <div class="timer" id="fTime">1:30</div>
+      <div class="fcard" id="fCard"></div>
+      <div class="bigbtns" style="margin-top:14px"><button id="fPass">Pas</button><button class="primary" id="fGot">Geraden</button></div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button id="fStop">Stoppen</button></div>
+    </div>
+    <div id="fEnd" class="howto" hidden></div>
+  </div>
+</section>
+
+<section class="view band" id="v-kaarten">
+  <div class="wrap">
+    <div class="filt" role="group" aria-label="Filter kaarten">
+      <input id="kQ" type="search" placeholder="Zoek op eigenschap" aria-label="Zoeken">
+      <button id="kHide" aria-pressed="true">Namen verborgen</button><button data-r="" aria-pressed="true">Alles</button><button data-r="plant" aria-pressed="false">Planten</button><button data-r="mineraal" aria-pressed="false">Mineralen</button><button data-r="dier" aria-pressed="false">Dieren</button>
+    </div>
+    <div class="grid" id="kGrid"></div>
+    <p class="note">Printen voor het plakbriefjes-spel: kies Afdrukken in je browser (Ctrl/Cmd + P). Je krijgt alleen de kaarten, drie per rij, om uit te knippen. Zet de namen eerst op zichtbaar als je voorhoofdkaartjes wilt.</p>
+  </div>
+</section>
+
+<section class="view band" id="v-themas">
+  <div class="wrap" style="max-width:980px">
+    <div class="row" style="justify-content:space-between"><h2 style="font-size:32px">Hoe ga ik ermee om?</h2><button id="tHide" aria-pressed="true">Namen verborgen</button></div>
+    <p class="muted" style="margin:8px 0 0;max-width:64ch">Kies een thema en vergelijk hoe elk middel er anders mee omgaat. Raad wie het is en onthul dan de naam.</p>
+    <div class="tc" id="tChips" role="group" aria-label="Thema"></div>
+    <div id="tList"></div>
+  </div>
+</section>
+
+<section class="view band" id="v-eigen">
+  <div class="wrap">
+    <h2 style="font-size:32px;margin-bottom:6px">Maak je eigen persoon</h2>
+    <p class="muted" style="margin:0 0 18px;max-width:62ch">Voeg een middel toe dat nog ontbreekt. Het komt meteen mee in Raden, Op je voorhoofd, de kaarten en de quiz. Je kaarten blijven bewaard in deze browser.</p>
+    <form class="mk" id="mk">
+      <label>Middel<input name="n" required placeholder="bijv. Hepar sulphuris"></label>
+      <label>Naam van het personage<input name="p" required placeholder="bijv. Henk Hepar"></label>
+      <label>Rijk<select name="r"><option value="plant">Plant</option><option value="mineraal">Mineraal</option><option value="dier">Dier</option></select></label>
+      <label>Set<select name="g"><option value="algemeen">Personages</option><option value="hoest">Hoestmiddelen</option></select></label>
+      <label>Typische uitspraak<input name="q" placeholder="bijv. Wie heeft hier het raam opengezet?"></label>
+      <label>Hints, één per regel, van vaag naar duidelijk (3 tot 5)<textarea name="h" rows="5" required></textarea></label>
+      <div class="row"><button class="primary" type="submit">Toevoegen</button><span id="mkMsg" class="muted" aria-live="polite"></span></div>
+    </form>
+    <h3 style="font-size:24px;margin:28px 0 12px">Jouw personages</h3>
+    <div class="grid" id="mkList"></div>
+  </div>
+</section>
+</main>
+<div id="toast" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="faces.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
