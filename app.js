@@ -13,7 +13,6 @@ const RN={plant:"Plant",mineraal:"Mineraal",dier:"Dier"};
 const chip=(t,c)=>`<span class="chip" style="background:${c};font:700 14px Figtree,sans-serif;vertical-align:middle">${t}</span>`;
 const toast=t=>{$("toast").innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").innerHTML="",2200)};
 
-/* ---------- Namen herkennen ---------- */
 const nz=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const wd=x=>nz(x).split(/[^a-z]+/).filter(Boolean);
 function match(inp,L=D.concat(custom)){
@@ -27,7 +26,6 @@ function gmsg(f,r){const s=f.querySelector(".gm");s.textContent=r==="bijna"?"Bij
 const guessForm=(n,attr)=>`<form class="gs" data-g="${esc(n)}" autocomplete="off"><input aria-label="Jouw antwoord" placeholder="Wie ben ik?" spellcheck="false"><button type="submit">Raden</button><button type="button" ${attr}="${esc(n)}">Onthul</button><span class="gm" aria-live="polite"></span></form>`;
 function onGuess(e,ok){const f=e.target.closest("form.gs");if(!f)return;e.preventDefault();const v=f.querySelector("input").value.trim();if(!v)return;const m=D.concat(custom).find(x=>x.n===f.dataset.g);const r=judge(v,m);if(r==="ok")ok(m.n);else gmsg(f,r)}
 
-/* ---------- Raden ---------- */
 let R={cur:null,score:0,round:1,done:false,recent:[]};
 function newRound(){
   const pool=all().filter(m=>!R.recent.includes(m.n));
@@ -42,7 +40,7 @@ function renderR(){
   $("rH").innerHTML=(MODE==="essentie"?(hoest?"Welk hoestmiddel voelt zich zo? ":"Wie voelt zich zo? "):(hoest?"Welk hoestmiddel ben ik? ":"Welk middel ben ik? "))+(hoest?chip("Hoestmiddel","var(--cobalt)")+" ":"")+chip(RN[m.r],RC[m.r]);
   $("rHints").innerHTML=hints(m).map((h,i)=>`<li data-n="${i+1}" style="animation-delay:${i*60}ms">${esc(h)}</li>`).join("");
   $("rIn").disabled=R.done;$("rGive").disabled=R.done;$("rForm").querySelector("[type=submit]").disabled=R.done;if(!R.done){$("rIn").value="";$("rMsg").textContent=""}
-  $("rStage").querySelector("svg").style.display=R.done?"none":"";$("rLbl").style.display=R.done?"none":"";
+  $("rStage").classList.toggle("done",R.done);
   $("rFace").hidden=!R.done;if(R.done)$("rFace").innerHTML=face(m);
   $("rRes").innerHTML="";
 }
@@ -50,7 +48,7 @@ function finish(ok){
   if(ok)R.score++;
   R.done=true;renderR();
   const m=R.cur;
-  $("rRes").innerHTML=`<div class="reveal"><div style="font-weight:700;color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Goed geraden! +1 punt":"Opgegeven. Dit was ik:"}</div><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:'Young Serif',serif">“${esc(m.q)}”</p>`:""}</div><div class="row" style="margin-top:12px"><button class="primary" id="rNext">Volgende middel</button></div>`;
+  $("rRes").innerHTML=`<div class="reveal"><div style="font-weight:700;color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Goed geraden! +1 punt":"Opgegeven. Dit was ik:"}</div><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:Fredoka,sans-serif">“${esc(m.q)}”</p>`:""}</div><div class="row" style="margin-top:12px"><button class="primary" id="rNext">Volgende middel</button></div>`;
   $("rNext").onclick=()=>{R.round++;newRound();$("rIn").focus()};
   $("rNext").focus();
 }
@@ -66,7 +64,6 @@ $("rForm").onsubmit=e=>{
 };
 $("rGive").onclick=()=>finish(false);
 
-/* ---------- Op je voorhoofd ---------- */
 let F={deck:[],i:0,t:0,iv:null,got:[],pass:[],rev:false,msg:""};
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function fShow(){
@@ -89,10 +86,9 @@ function fEnd(){
 }
 $("fStart").onclick=fStart;$("fGot").onclick=()=>fNext(true);$("fPass").onclick=()=>fNext(false);$("fStop").onclick=fEnd;
 
-/* ---------- Alle kaarten ---------- */
 let kR="",kHide=true;const rev=new Set();
 const essBlock=m=>{const e=E[m.n];return `<div class="ess"><div><b>Gevoel als</b><p class="g">${esc(e.g)}</p></div><div><b>Waarom ik zo doe</b><p>${esc(e.w)}</p></div>${Object.entries(e.t||{}).map(([k,v])=>`<div><b>${TH[k]}</b><p>${esc(v)}</p></div>`).join("")}${KL.has(m.n)?`<p class="kl">Klassiek middelbeeld, nog geen lesstof</p>`:""}</div>`};
-const card=(m,del,hide)=>{const h=hide&&!rev.has(m.n);return `<article class="card">${h?`<svg viewBox="0 0 120 200" style="color:var(--glass);width:64px;align-self:start;justify-self:center" aria-hidden="true"><use href="#vial"/><text x="60" y="146" text-anchor="middle" font-family="Young Serif,serif" font-size="34" fill="#221a14">?</text></svg>`:face(m)}<h3>${h?"Wie ben ik?":esc(m.p)}</h3><div class="nm">${h?(m.g==="hoest"?"Hoestmiddel":"Personage"):`${esc(m.n)}${m.k?` · ${esc(m.k)}`:""}${m.g==="hoest"?" · hoest":""}`}</div><span class="chip" style="background:${RC[m.r]}">${RN[m.r]}</span>${MODE==="essentie"&&E[m.n]?essBlock(m):`${m.q?`<blockquote>“${esc(m.q)}”</blockquote>`:""}<ol>${m.h.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`}${h?guessForm(m.n,"data-rev"):""}${del?`<button class="del" data-del="${esc(m.n)}">Verwijderen</button>`:""}</article>`};
+const card=(m,del,hide)=>{const h=hide&&!rev.has(m.n);return `<article class="card">${h?`<i class="cb" aria-hidden="true">?</i>`:face(m)}<h3>${h?"Wie ben ik?":esc(m.p)}</h3><div class="nm">${h?(m.g==="hoest"?"Hoestmiddel":"Personage"):`${esc(m.n)}${m.k?` · ${esc(m.k)}`:""}${m.g==="hoest"?" · hoest":""}`}</div><span class="chip" style="background:${RC[m.r]}">${RN[m.r]}</span>${MODE==="essentie"&&E[m.n]?essBlock(m):`${m.q?`<blockquote>“${esc(m.q)}”</blockquote>`:""}<ol>${m.h.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`}${h?guessForm(m.n,"data-rev"):""}${del?`<button class="del" data-del="${esc(m.n)}">Verwijderen</button>`:""}</article>`};
 function renderK(){
   const q=$("kQ").value.trim().toLowerCase();
   const list=all().filter(m=>(!kR||m.r===kR)&&(!q||(kHide&&!rev.has(m.n)?[m.q,...hints(m)]:[m.n,m.k,m.p,m.q,...hints(m)]).join(" ").toLowerCase().includes(q)));
@@ -104,7 +100,6 @@ $("kGrid").onclick=e=>{const b=e.target.closest("[data-rev]");if(!b)return;rev.a
 $("kGrid").onsubmit=e=>onGuess(e,n=>{rev.add(n);renderK()});
 document.querySelectorAll(".filt button[data-r]").forEach(b=>b.onclick=()=>{kR=b.dataset.r;document.querySelectorAll(".filt button[data-r]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderK()});
 
-/* ---------- Thema's ---------- */
 let tSel="g";const trev=new Set();
 function renderT(){
   const opts=[["g","Gevoel als"],["w","Waarom"],...Object.entries(TH)];
@@ -117,7 +112,6 @@ $("tList").onclick=e=>{const b=e.target.closest("[data-tr]");if(!b)return;trev.a
 $("tList").onsubmit=e=>onGuess(e,n=>{trev.add(n);renderT()});
 $("tHide").onclick=()=>{const on=$("tHide").getAttribute("aria-pressed")!=="true";$("tHide").setAttribute("aria-pressed",on);$("tHide").textContent=on?"Namen verborgen":"Namen zichtbaar";trev.clear();renderT()};
 
-/* ---------- Eigen persoon ---------- */
 function renderMk(){$("mkList").innerHTML=custom.length?custom.map(m=>card(m,true)).join(""):`<p class="muted">Nog geen eigen personages.</p>`}
 $("mk").onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target);
@@ -130,13 +124,12 @@ $("mk").onsubmit=e=>{
 };
 $("mkList").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;custom=custom.filter(m=>m.n!==b.dataset.del);save();renderMk();renderK()};
 
-/* ---------- Quiz ---------- */
 const QC=[["#e21b3c","▲"],["#1368ce","◆"],["#b88600","●"],["#26890c","■"]];
 const confetti=()=>`<div class="confetti" aria-hidden="true">${Array.from({length:44},(_,k)=>`<i style="left:${(k*23)%100}%;background:${QC[k%4][0]};animation-delay:${(k%11)*.13}s"></i>`).join("")}</div>`;
 let Q={};
 function qSetup(){
   clearInterval(Q.iv);
-  $("qBox").innerHTML=`<div class="howto qset" style="max-width:760px;display:grid;gap:12px"><h2 style="font-size:32px">Quiz op één scherm</h2><p class="muted" style="margin:0">Zet de quiz op de beamer of een laptop. Elke vraag toont een hint en vier middelen. De teams roepen hun antwoord of steken een kaartje op met ▲ ◆ ● ■. Daarna tik jij aan welke teams het goed hadden. Spelsoort en kaartenset kies je bovenaan.</p><label>Teams, één per regel<textarea id="qT" rows="4">Team 1\nTeam 2\nTeam 3</textarea></label><div class="row"><label>Aantal vragen <select id="qN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Tijd per vraag <select id="qS"><option value="10">10 seconden</option><option value="20" selected>20 seconden</option><option value="30">30 seconden</option></select></label></div><div><button class="primary big" id="qGo">Start de quiz</button></div></div>`;
+  $("qBox").innerHTML=`<div class="howto qset" style="max-width:760px;display:grid;gap:12px"><h2 style="font-size:32px">Quiz op één scherm</h2><p class="muted" style="margin:0">Zet de quiz op de beamer of een laptop. Elke vraag toont een hint en vier middelen. De teams roepen hun antwoord of steken een kaartje op met ▲ ◆ ● ■. Daarna tik jij aan welke teams het goed hadden. Spelsoort en kaartenset kies je bij Instellingen.</p><label>Teams, één per regel<textarea id="qT" rows="4">Team 1\nTeam 2\nTeam 3</textarea></label><div class="row"><label>Aantal vragen <select id="qN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Tijd per vraag <select id="qS"><option value="10">10 seconden</option><option value="20" selected>20 seconden</option><option value="30">30 seconden</option></select></label></div><div><button class="primary big" id="qGo">Start de quiz</button></div></div>`;
   $("qGo").onclick=qStart;
 }
 function qStart(){
@@ -149,7 +142,7 @@ function qAsk(){
   const same=shuf(pool.filter(x=>x!==m&&(x.g||"algemeen")===(m.g||"algemeen"))),rest=shuf(pool.filter(x=>x!==m&&!same.includes(x)));
   Q.cur=m;Q.opts=shuf([m,...same.concat(rest).slice(0,3)]);
   const hs=hints(m);Q.hint=hs[Math.floor(Math.random()*hs.length)];Q.left=Q.t;
-  $("qBox").innerHTML=`<div class="qtop"><span>Vraag ${Q.i+1} van ${Q.n}</span><span class="qtime" id="qTime">${Q.left}</span></div><div class="qbar"><i id="qBar" style="width:100%"></i></div><h2 class="qq">${m.g==="hoest"?chip("Hoestmiddel","var(--cobalt)")+" ":""}${esc(Q.hint)}</h2><div class="qopts">${Q.opts.map((o,k)=>`<div class="qo" style="background:${QC[k][0]}"><span class="qs" aria-hidden="true">${QC[k][1]}</span>${face(o)}<b>${esc(o.n)}</b></div>`).join("")}</div><div class="row" id="qAct" style="justify-content:center;margin-top:18px"><button class="primary big" id="qShow">Toon antwoord</button></div>`;
+  $("qBox").innerHTML=`<div class="qtop"><span>Vraag ${Q.i+1} van ${Q.n}</span><div class="qbar"><i id="qBar" style="width:100%"></i></div><span class="qtime" id="qTime">${Q.left}</span></div><h2 class="qq">${m.g==="hoest"?chip("Hoestmiddel","var(--cobalt)")+" ":""}${esc(Q.hint)}</h2><div class="qopts">${Q.opts.map((o,k)=>`<div class="qo" style="background:${QC[k][0]}"><span class="qs" aria-hidden="true">${QC[k][1]}</span>${face(o)}<b>${esc(o.n)}</b></div>`).join("")}</div><div class="row" id="qAct" style="justify-content:center;margin-top:18px"><button class="primary big" id="qShow">Toon antwoord</button></div>`;
   $("qShow").onclick=qReveal;$("qBox").scrollIntoView({block:"start"});
   clearInterval(Q.iv);
   Q.iv=setInterval(()=>{Q.left--;$("qTime").textContent=Q.left;if(Q.left<=5)$("qTime").style.color="var(--bad)";$("qBar").style.width=100*Q.left/Q.t+"%";if(Q.left<=0)qReveal()},1000);
@@ -157,11 +150,11 @@ function qAsk(){
 function qReveal(){
   clearInterval(Q.iv);const m=Q.cur;$("qTime").textContent="✓";$("qTime").style.color="";$("qBar").style.width="0";
   document.querySelectorAll(".qo").forEach((el,k)=>el.classList.add(Q.opts[k]===m?"ok":"off"));
-  $("qAct").outerHTML=`<div class="reveal" style="max-width:760px;margin:20px auto 0"><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:'Young Serif',serif">“${esc(m.q)}”</p>`:""}</div><div style="text-align:center;margin-top:18px"><div style="font-weight:700;margin-bottom:8px">Wie had het goed?</div><div class="qteams">${Q.teams.map((t,k)=>`<button data-k="${k}" aria-pressed="false">${esc(t.n)}</button>`).join("")}</div><button class="primary big" id="qPts" style="margin-top:12px">Punten geven</button></div>`;
+  $("qAct").outerHTML=`<div class="reveal" style="max-width:760px;margin:20px auto 0"><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:Fredoka,sans-serif">“${esc(m.q)}”</p>`:""}</div><div style="text-align:center;margin-top:18px"><div style="font-weight:700;margin-bottom:8px">Wie had het goed?</div><div class="qteams">${Q.teams.map((t,k)=>`<button data-k="${k}" aria-pressed="false">${esc(t.n)}</button>`).join("")}</div><button class="primary big" id="qPts" style="margin-top:12px">Punten geven</button></div>`;
   document.querySelectorAll(".qteams button").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
   $("qPts").onclick=()=>{Q.teams.forEach(t=>t.d=0);document.querySelectorAll(".qteams button[aria-pressed=true]").forEach(b=>{const t=Q.teams[b.dataset.k];t.p+=1000;t.d=1000});qBoard()};
 }
-const sbHtml=s=>{const max=Math.max(1,s[0].p);return `<div class="sb">${s.map(t=>`<div><span>${esc(t.n)}</span><i style="width:${Math.max(2,100*t.p/max)}%"></i><span>${t.p}${t.d?` <small class="plus">+${t.d}</small>`:""}</span></div>`).join("")}</div>`};
+const sbHtml=s=>{return `<div class="sb">${s.map((t,k)=>`<div style="animation-delay:${k*80}ms"><span>${esc(t.n)}</span><i class="stack">${"<b></b>".repeat(t.p/1000)}</i><span>${t.p}${t.d?` <small class="plus">+${t.d}</small>`:""}</span></div>`).join("")}</div>`};
 function qBoard(){
   const s=[...Q.teams].sort((a,b)=>b.p-a.p);
   if(Q.i+1>=Q.n){
@@ -174,7 +167,6 @@ function qBoard(){
   $("qNext").onclick=()=>{Q.i++;qAsk()};
 }
 
-/* ---------- Online duel ---------- */
 const RELAY="https://ntfy.sh/";
 const QI=["Is jouw middel een plant?","Is jouw middel een mineraal?","Is jouw middel een dier?","Is jouw middel een hoestmiddel?","Is jouw middel kouwelijk?","Is jouw middel warmbloedig?","Wil jouw middel liever alleen zijn?","Is jouw middel bang in het donker?","Is jouw middel jaloers of achterdochtig?","Kropt jouw middel boosheid op?","Is jouw middel rusteloos?","Wordt jouw middel beter van beweging?","Zijn de klachten linkszijdig?","Heeft jouw middel een sterk plichtsgevoel?","Vindt jouw middel troost vervelend?","Heeft jouw middel een opvallende voedselwens?"];
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -189,7 +181,7 @@ const secKey=r=>`wbj-sec-${N.code}-${r}`,downKey=r=>`wbj-down-${N.code}-${r}`;
 function lobby(code){
   if(N.es)N.es.close();N={};
   const name=store.get("wbj-name","");
-  $("bBox").innerHTML=`<div style="max-width:760px"><h2 style="font-size:clamp(34px,5vw,48px)">Online duel</h2><p class="muted" style="margin:8px 0 0;font-size:18px">Twee spelers, ieder op een eigen telefoon of laptop. Kies in het geheim een middel en raad met ja/nee-vragen wie de ander is.</p>
+  $("bBox").innerHTML=`<div class="intro"><div class="art" aria-hidden="true">${fan(["Lachesis","Sulphur"],`<span class="vsx">VS</span>`)}</div><h2 style="font-size:clamp(36px,6vw,56px)">Online duel</h2><p class="muted" style="margin:8px 0 0;font-size:18px">Twee spelers, ieder op een eigen telefoon of laptop. Kies in het geheim een middel en raad met ja/nee-vragen wie de ander is.</p>
   <form id="bF" class="lobby" autocomplete="off"><label>Jouw naam<input id="bN" maxlength="20" required value="${esc(name)}" placeholder="bijv. Anna"></label><label>Spelcode <span class="muted" style="font-weight:400">laat leeg om een nieuw duel te starten</span><input id="bC" maxlength="5" value="${esc(code||"")}" placeholder="ABCDE" spellcheck="false" autocapitalize="characters"></label><button class="primary big" id="bGo">${code?"Doe mee":"Start een duel"}</button></form>
   <details class="howto" style="margin-top:20px"><summary style="font-weight:700;cursor:pointer">Zo speel je</summary><ol><li>Start een duel en stuur de code of link naar je tegenspeler.</li><li>Kies allebei in het geheim een middel. Je tegenspeler ziet niet welk.</li><li>Om de beurt stel je een ja/nee-vraag. De ander tikt op Ja of Nee. Klap de middelen om die het niet meer kunnen zijn.</li><li>Weet je het? Raad het middel. Fout geraden: de beurt gaat naar de ander. Goed geraden: je wint!</li></ol><p class="muted" style="font-size:14px;margin:10px 0 0">Namen, vragen en antwoorden gaan via de openbare doorgeefdienst ntfy.sh en blijven daar 12 uur staan. Je geheime middel verlaat je toestel pas als het spel voorbij is.</p></details></div>`;
   $("bC").oninput=()=>{$("bGo").textContent=$("bC").value.trim()?"Doe mee":"Start een duel"};
@@ -259,9 +251,9 @@ function view(){
   const top=`<div class="dtop"><div aria-live="polite"><span class="dot${N.status==="ok"?" on":""}"></span>${status}</div><div class="muted">Spelcode <b class="code" style="color:var(--ink)">${N.code}</b></div><button id="dLeave">Verlaten</button></div>`;
   if(N.status==="verbinden"&&!N.evs.length){$("bBox").innerHTML=top+`<div class="wait"><h2>Verbinden…</h2></div>`;return}
   if(me<0){$("bBox").innerHTML=top+(S.players.length>=2?`<div class="howto"><h2 style="font-size:26px">Dit duel is al vol</h2><p class="muted">Er spelen al twee mensen met code ${N.code}. Start een nieuw duel.</p></div>`:`<div class="wait"><h2>Meedoen…</h2></div>`);return}
-  if(S.players.length<2){$("bBox").innerHTML=top+`<div class="wait"><h2 style="font-size:32px">Wacht op je tegenspeler</h2><p class="muted" style="margin:0">Stuur deze code of de link naar je tegenspeler:</p><div class="bigcode">${N.code}</div><div class="row" style="justify-content:center"><button class="primary big" id="dCopy">Kopieer link</button>${navigator.share?`<button class="big" id="dShare">Delen</button>`:""}</div><p class="muted" style="font-size:14px;word-break:break-all;margin:0">${esc(link)}</p></div>`;return}
+  if(S.players.length<2){$("bBox").innerHTML=top+`<div class="wait"><h2 style="font-size:32px">Wacht op je tegenspeler</h2><p class="muted" style="margin:0">Stuur deze code of de link naar je tegenspeler:</p><div class="bigcode" aria-label="${N.code}">${[...N.code].map(c=>`<i>${c}</i>`).join("")}</div><div class="row" style="justify-content:center"><button class="primary big" id="dCopy">Kopieer link</button>${navigator.share?`<button class="big" id="dShare">Delen</button>`:""}</div><p class="muted" style="font-size:14px;word-break:break-all;margin:0">${esc(link)}</p></div>`;return}
   const turnMe=d.turn===me&&["ask","answer","judge"].includes(d.phase);
-  const vs=`<div class="vs"><span class="${turnMe?"act":""}">${esc(S.players[me].name)} (jij)</span><b class="score">${S.wins[me]} – ${S.wins[1-me]}</b><span class="${!turnMe&&["ask","answer","judge"].includes(d.phase)?"act":""}">${esc(op.name)}</span></div>`;
+  const vs=`<div class="vs"><span class="${turnMe?"act":""}">${esc(S.players[me].name)} (jij)</span><b class="score" aria-label="${S.wins[me]} tegen ${S.wins[1-me]}"><i>${S.wins[me]}</i><i>${S.wins[1-me]}</i></b><span class="${!turnMe&&["ask","answer","judge"].includes(d.phase)?"act":""}">${esc(op.name)}</span></div>`;
   if(d.phase==="over"){
     const win=d.winner===me,mine=byName(d.rev[N.id])||sec,theirs=byName(d.rev[op.id]);
     $("bBox").innerHTML=top+vs+`<div class="win">${win?confetti():""}<h2>${win?"Jij wint!":`${esc(op.name)} wint!`}</h2><p class="muted" style="margin:0;font-size:18px">${win?(theirs?`${esc(op.name)} was ${esc(theirs.n)}!`:`Je raadde het middel van ${esc(op.name)}.`):`${esc(op.name)} raadde dat jij ${mine?esc(mine.n):"…"} was.`}</p><div class="duo">${[[theirs,`${esc(op.name)} was`],[mine,"Jij was"]].map(([m,l])=>`<div>${m?face(m):`<div class="ph">?</div>`}<b>${m?esc(m.n):"…"}</b><span class="muted">${l}</span></div>`).join("")}</div>${d.again.has(N.id)?`<button class="primary big" disabled>Wacht op ${esc(op.name)}…</button>`:`<button class="primary big" id="dAgain">${d.again.size?`Nog een keer (${esc(op.name)} wil ook!)`:"Nog een keer"}</button>`}</div>`;
@@ -280,7 +272,7 @@ function view(){
   const down=new Set(store.get(downKey(S.round),[])),order=shufR(D,rng(N.code+S.round)),left=order.filter(m=>!down.has(m.n)).length;
   const deal=N.dealt!==S.round;N.dealt=S.round;
   const keep=["dQ","dG"].map(k=>$(k)&&$(k).value),focus=document.activeElement&&document.activeElement.id;
-  $("bBox").innerHTML=top+vs+`<div class="dmain"><div class="side">${p}<div class="extra">${mineBox}${log}</div></div><div><div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dLeft" style="font-size:18px">Nog ${left} over</b><span class="muted" style="font-size:14px">${d.phase==="pick"&&!sec?"Tik op jouw geheime middel":"Tik om om te klappen · i = hints"}</span></div><div class="bgrid${deal?" deal":""}">${order.map((m,k)=>`<div class="bt${down.has(m.n)?" down":""}${!sec&&N.cand===m.n?" mine":""}" style="--i:${k}"><button class="f" data-n="${esc(m.n)}" aria-pressed="${down.has(m.n)}">${face(m)}<span>${esc(m.n)}</span></button><button class="i" data-i="${esc(m.n)}" aria-label="Hints van ${esc(m.n)}">i</button></div>`).join("")}</div><div id="dInfo"></div></div></div>`;
+  $("bBox").innerHTML=top+vs+`<div class="dmain"><div class="side">${p}<div class="extra">${mineBox}${log}</div></div><div><div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dLeft" style="font-size:18px">Nog ${left} over</b><span class="muted" style="font-size:14px">${d.phase==="pick"&&!sec?"Tik op jouw geheime middel":"Tik om om te klappen · i = hints"}</span></div><div class="bgrid${deal?" deal":""}">${order.map((m,k)=>`<div class="bt${down.has(m.n)?" down":""}${!sec&&N.cand===m.n?" mine":""}" style="--i:${k}"><button class="f" data-n="${esc(m.n)}" aria-pressed="${down.has(m.n)}"><i class="cd">${face(m)}</i><span>${esc(m.n)}</span></button><button class="i" data-i="${esc(m.n)}" aria-label="Hints van ${esc(m.n)}">i</button></div>`).join("")}</div><div id="dInfo"></div></div></div>`;
   ["dQ","dG"].forEach((k,x)=>{if($(k)&&keep[x])$(k).value=keep[x]});if(focus&&$(focus))$(focus).focus();
   if(deal)$("bBox").scrollIntoView({block:"start"});
   const tk=S.round+"-"+d.log.length;if(d.phase==="ask"&&d.turn===me&&d.log.length&&N.tk!==tk)toast("Jij bent aan de beurt!");N.tk=tk;
@@ -314,16 +306,19 @@ $("bBox").addEventListener("submit",e=>{
   if(f.id==="dGuess"){const v=$("dG").value.trim();if(!v)return;const{c,ex}=match(v,D),m=ex||(c.length===1?c[0]:null);if(!m){$("dMsg").textContent=c.length>1?"Bijna! Typ iets meer van de naam.":"Dat middel ken ik niet.";return}f.querySelector("button").disabled=true;send({t:"guess",r:S.round,n:m.n})}
 });
 
-/* ---------- Routing ---------- */
-const V=["duel","quiz","raden","voorhoofd","kaarten","themas","eigen"];
+const fan=(ns,mid="")=>ns.map((n,k)=>(k&&k===ns.length/2?mid:"")+face(byName(n)||{}).replace("<svg",`<svg style="--k:${ns.length===1?1:k*2/(ns.length-1)};--y:${ns.length>2&&k!==1?8:0}"`)).join("");
+const BOX=[["duel","Online duel","Raad elkaars geheime middel met ja/nee-vragen, ieder op een eigen telefoon.",fan(["Lachesis","Sulphur"],`<span class="vsx">VS</span>`)],["quiz","Quiz","Op de beamer: teams strijden om de meeste punten.",`<span class="shp">${QC.map(([c,s])=>`<i style="background:${c}">${s}</i>`).join("")}</span>`],["raden","Raden","Lees de hints en raad wie ik ben.",fan(["Phosphorus"])],["voorhoofd","Op je voorhoofd","Eén leest voor, de rest roept. Tegen de klok.",fan(["Rhus toxicodendron","Sepia","Causticum"])],["kaarten","Alle kaarten","Blader, zoek en print de hele stapel.",fan(["Silicea","Lycopodium","Natrum muriaticum"])],["themas","Thema's","Hoe gaat elk middel om met angst, verdriet of plicht?",fan(["Staphysagria","Stramonium"])],["eigen","Eigen persoon","Maak een nieuw personage voor de stapel.",fan(["?"])]];
+const BC=[["#c2412f","#7a2418"],["#2d63c8","#1b3d80"],["#e39a1c","#9a6208"],["#7b48b8","#4c2a77"],["#2f8a45","#1b5428"],["#d15a8a","#8a2f56"],["#4a8f9c","#285a63"]];
+const V=["box","duel","quiz","raden","voorhoofd","kaarten","themas","eigen"];
 function route(){
   const [h,code]=location.hash.slice(1).split("/");
-  const v=V.includes(h)?h:"duel";
+  const v=V.includes(h)?h:"box";
   V.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
-  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.hash==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.body.dataset.v=v;$("opts").open=v==="box";$("gName").textContent=(BOX.find(b=>b[0]===v)||[])[1]||"";
   if(v==="duel"&&code&&code!==N.code){const c=code.toUpperCase().replace(/[^A-Z]/g,"");const nm=store.get("wbj-name","");if(nm&&store.get("wbj-id-"+c,null))connect(c,nm);else lobby(c)}
 }
 addEventListener("hashchange",route);
 $("set").onchange=e=>{SET=e.target.value;R.recent=[];R.round=1;R.score=0;newRound();renderK();renderT()};
 $("mode").onchange=e=>{MODE=e.target.value;R.recent=[];R.round=1;R.score=0;newRound();renderK();renderT();if(N.code)view()};
+$("boxGrid").innerHTML=BOX.map(([h,t,s,art],k)=>`<a class="lid${k<2?" big":k>5?" wide":""}" href="#${h}" style="--i:${k};--c:${BC[k][0]};--d:${BC[k][1]}"><span class="art" aria-hidden="true">${art}</span><b>${t}</b><small>${s}</small>${h==="eigen"?`<span class="plus" aria-hidden="true">+</span>`:""}</a>`).join("");
 lobby();newRound();renderK();renderMk();renderT();qSetup();route();
