@@ -6,8 +6,6 @@ const FX={
 "Sepia":{h:"bun",hc:"#3b2a20",e:"tired",b:"angry",m:"flat",sh:"#6c7a89",x:["saddle","darkcircles"]},
 "Phosphoricum acidum":{h:"short",hc:"#b7b7b7",e:"tired",b:"flat",m:"flat",sh:"#8fa3b0",x:["book"]},
 "Lachesis":{h:"long",hc:"#2b1b2e",e:"narrow",b:"one",m:"open",lip:"#7b3b7b",sh:"#7a3d8f",x:["collaropen","talk"]},
-"Naja":{h:"long",hc:"#111111",e:"open",b:"worried",m:"frown",sh:"#4a5d4f",x:["heartache"]},
-"Elaps":{h:"curly",hc:"#5a3b22",e:"open",b:"worried",m:"smile",sh:"#e5a3b5",x:["umbrella","nosebleed"]},
 "Silicea":{h:"parted",hc:"#e3c27a",sk:"#f8e6da",e:"open",b:"worried",m:"tight",sh:"#cfd8e3",x:["crown"]},
 "Calcarea carbonica":{h:"short",hc:"#c9a26b",sk:"#f8e6da",w:1,e:"open",b:"flat",m:"smile",sh:"#e8d9b0",x:["sweat","egg","cheeks"]},
 "Rhus toxicodendron":{h:"short",hc:"#7a4a2a",e:"open",b:"raised",m:"smile",sh:"#d65f3a",x:["motion","blister"]},

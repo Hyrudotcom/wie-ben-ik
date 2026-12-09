@@ -5,6 +5,7 @@ let SET="alle",MODE="keynotes";
 const all=()=>D.concat(custom).filter(m=>SET==="alle"||(m.g||"algemeen")===SET);
 const ess=m=>{const e=E[m.n];if(!e)return m.h;return [...Object.entries(e.t||{}).map(([k,v])=>`${TH[k]}: ${v}`).slice(0,3),"Waarom ik zo doe: "+e.w,"Gevoel als: "+e.g]};
 const hints=m=>MODE==="essentie"?ess(m):m.h;
+const ookHtml=(m,txt)=>{const r=OOK.filter(([,re,ms])=>ms.includes(m.n)&&re.test(txt)).map(([l,,ms])=>[l,ms.filter(x=>x!==m.n&&D.some(d=>d.n===x))]).filter(([,o])=>o.length);return r.length?`<div class="ook"><b>Ook bij andere middelen</b>${r.map(([l,o])=>`<p><span>${esc(l)}</span> ${o.map(esc).join(", ")}</p>`).join("")}</div>`:""};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -48,7 +49,7 @@ function finish(ok){
   if(ok)R.score++;
   R.done=true;renderR();
   const m=R.cur;
-  $("rRes").innerHTML=`<div class="reveal"><div style="font-weight:700;color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Goed geraden! +1 punt":"Opgegeven. Dit was ik:"}</div><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:Fredoka,sans-serif">“${esc(m.q)}”</p>`:""}</div><div class="row" style="margin-top:12px"><button class="primary" id="rNext">Volgende middel</button></div>`;
+  $("rRes").innerHTML=`<div class="reveal"><div style="font-weight:700;color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Goed geraden! +1 punt":"Opgegeven. Dit was ik:"}</div><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:Fredoka,sans-serif">“${esc(m.q)}”</p>`:""}${ookHtml(m,hints(m).join(" "))}</div><div class="row" style="margin-top:12px"><button class="primary" id="rNext">Volgende middel</button></div>`;
   $("rNext").onclick=()=>{R.round++;newRound();$("rIn").focus()};
   $("rNext").focus();
 }
@@ -150,7 +151,7 @@ function qAsk(){
 function qReveal(){
   clearInterval(Q.iv);const m=Q.cur;$("qTime").textContent="✓";$("qTime").style.color="";$("qBar").style.width="0";
   document.querySelectorAll(".qo").forEach((el,k)=>el.classList.add(Q.opts[k]===m?"ok":"off"));
-  $("qAct").outerHTML=`<div class="reveal" style="max-width:760px;margin:20px auto 0"><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:Fredoka,sans-serif">“${esc(m.q)}”</p>`:""}</div><div style="text-align:center;margin-top:18px"><div style="font-weight:700;margin-bottom:8px">Wie had het goed?</div><div class="qteams">${Q.teams.map((t,k)=>`<button data-k="${k}" aria-pressed="false">${esc(t.n)}</button>`).join("")}</div><button class="primary big" id="qPts" style="margin-top:12px">Punten geven</button></div>`;
+  $("qAct").outerHTML=`<div class="reveal" style="max-width:760px;margin:20px auto 0"><h3>${esc(m.p)}</h3><div class="muted">${esc(m.n)}${m.k?` (${esc(m.k)})`:""} · ${RN[m.r]}</div>${m.q?`<p style="margin:6px 0 0;font-family:Fredoka,sans-serif">“${esc(m.q)}”</p>`:""}${ookHtml(m,Q.hint)}</div><div style="text-align:center;margin-top:18px"><div style="font-weight:700;margin-bottom:8px">Wie had het goed?</div><div class="qteams">${Q.teams.map((t,k)=>`<button data-k="${k}" aria-pressed="false">${esc(t.n)}</button>`).join("")}</div><button class="primary big" id="qPts" style="margin-top:12px">Punten geven</button></div>`;
   document.querySelectorAll(".qteams button").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
   $("qPts").onclick=()=>{Q.teams.forEach(t=>t.d=0);document.querySelectorAll(".qteams button[aria-pressed=true]").forEach(b=>{const t=Q.teams[b.dataset.k];t.p+=1000;t.d=1000});qBoard()};
 }
